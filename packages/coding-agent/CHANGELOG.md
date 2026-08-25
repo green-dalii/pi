@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added inherited `commandcode` provider for Command Code: `/login` API-key setup covering both subscription plans and pay-as-you-go Provider-plan billing. See [Command Code](docs/providers.md#command-code).
+
 ## [0.82.0] - 2026-07-24
 
 ### New Features

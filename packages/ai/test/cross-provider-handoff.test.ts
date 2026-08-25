@@ -133,6 +133,9 @@ const PROVIDER_MODEL_PAIRS: ProviderModelPair[] = [
 	// Qwen Token Plan
 	{ provider: "qwen-token-plan", model: "qwen3.7-max", label: "qwen-token-plan-qwen3.7-max" },
 	{ provider: "qwen-token-plan-cn", model: "qwen3.7-max", label: "qwen-token-plan-cn-qwen3.7-max" },
+	// CommandCode
+	{ provider: "commandcode", model: "claude-sonnet-4-6", label: "commandcode-claude-sonnet-4-6" },
+	{ provider: "commandcode", model: "gpt-5.6-sol", label: "commandcode-gpt-5.6-sol" },
 ];
 
 // Cached context structure

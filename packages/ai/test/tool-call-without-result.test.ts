@@ -158,6 +158,29 @@ describe("Tool Call Without Result Tests", () => {
 		});
 	});
 
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)(
+		"CommandCode Provider (claude-sonnet-4-6 - Anthropic Messages)",
+		() => {
+			const model = getModel("commandcode", "claude-sonnet-4-6");
+
+			it(
+				"should filter out tool calls without corresponding tool results",
+				{ retry: 3, timeout: 30000 },
+				async () => {
+					await testToolCallWithoutResult(model);
+				},
+			);
+		},
+	);
+
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)("CommandCode Provider (gpt-5.6-sol)", () => {
+		const model = getModel("commandcode", "gpt-5.6-sol");
+
+		it("should filter out tool calls without corresponding tool results", { retry: 3, timeout: 30000 }, async () => {
+			await testToolCallWithoutResult(model);
+		});
+	});
+
 	describe.skipIf(!process.env.CEREBRAS_API_KEY)("Cerebras Provider", () => {
 		const model = getModel("cerebras", "gpt-oss-120b");
 

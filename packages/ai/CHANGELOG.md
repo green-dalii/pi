@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Added `commandcode` built-in provider for Command Code (subscription or pay-as-you-go API), with API-key login via `/login`, dual-endpoint routing (`claude-*` models via Anthropic Messages, all other models via OpenAI Chat Completions), and automatic live model-catalog refresh cached in the models store.
+
 ## [0.82.0] - 2026-07-24
 
 ### Breaking Changes
