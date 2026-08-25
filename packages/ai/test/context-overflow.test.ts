@@ -291,6 +291,33 @@ describe("Context overflow error handling", () => {
 		}, 120000);
 	});
 
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)(
+		"CommandCode Provider (claude-sonnet-4-6 - Anthropic Messages)",
+		() => {
+			it("should detect overflow via isContextOverflow", async () => {
+				const model = getModel("commandcode", "claude-sonnet-4-6");
+				const result = await testContextOverflow(model, process.env.COMMANDCODE_API_KEY!);
+				logResult(result);
+
+				expect(result.stopReason).toBe("error");
+				expect(result.errorMessage).toMatch(/reduce the length of the messages/i);
+				expect(isContextOverflow(result.response, model.contextWindow)).toBe(true);
+			}, 120000);
+		},
+	);
+
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)("CommandCode Provider (gpt-5.6-sol)", () => {
+		it("should detect overflow via isContextOverflow", async () => {
+			const model = getModel("commandcode", "gpt-5.6-sol");
+			const result = await testContextOverflow(model, process.env.COMMANDCODE_API_KEY!);
+			logResult(result);
+
+			expect(result.stopReason).toBe("error");
+			expect(result.errorMessage).toMatch(/reduce the length of the messages/i);
+			expect(isContextOverflow(result.response, model.contextWindow)).toBe(true);
+		}, 120000);
+	});
+
 	// =============================================================================
 	// Cerebras
 	// Expected: 400/413 status code with no body

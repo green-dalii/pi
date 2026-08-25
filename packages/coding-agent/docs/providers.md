@@ -88,6 +88,7 @@ pi
 | ZAI Coding Plan (China) | `ZAI_CODING_CN_API_KEY` | `zai-coding-cn` |
 | OpenCode Zen | `OPENCODE_API_KEY` | `opencode` |
 | OpenCode Go | `OPENCODE_API_KEY` | `opencode-go` |
+| Command Code | `COMMANDCODE_API_KEY` | `commandcode` |
 | Radius | `RADIUS_API_KEY` | `radius` |
 | Hugging Face | `HF_TOKEN` | `huggingface` |
 | Fireworks | `FIREWORKS_API_KEY` | `fireworks` |
@@ -120,6 +121,7 @@ Store credentials in `~/.pi/agent/auth.json`:
   "google": { "type": "api_key", "key": "..." },
   "opencode": { "type": "api_key", "key": "..." },
   "opencode-go": { "type": "api_key", "key": "..." },
+  "commandcode": { "type": "api_key", "key": "..." },
   "together": { "type": "api_key", "key": "..." },
   "qwen-token-plan":  { "type": "api_key", "key": "sk-sp-..." },
   "qwen-token-plan-individual": { "type": "api_key", "key": "sk-sp-..." },
@@ -155,6 +157,17 @@ API key credentials can also include provider-scoped environment values. These v
 ```
 
 Use this when pi should use different provider settings than the project shell environment.
+
+#### Command Code
+
+Command Code serves every model through one API key (created in [Studio](https://commandcode.ai)); subscription plans (GOAT/Pro/Max/Team) and the pay-as-you-go Provider plan use the same key and endpoints, so a single `commandcode` provider covers both billing modes:
+
+```bash
+export COMMANDCODE_API_KEY=...
+pi --provider commandcode --model claude-sonnet-4-6
+```
+
+Claude models route through the Anthropic-compatible endpoint; all other models route through the OpenAI-compatible endpoint. The model catalog refreshes automatically and is cached in `~/.pi/agent/models-store.json`.
 
 ### Key Resolution
 

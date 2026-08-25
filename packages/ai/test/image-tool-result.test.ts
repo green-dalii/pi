@@ -547,4 +547,33 @@ describe("Tool Results with Images", () => {
 			},
 		);
 	});
+
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)(
+		"CommandCode Provider (claude-sonnet-4-6 - Anthropic Messages)",
+		() => {
+			const llm = getModel("commandcode", "claude-sonnet-4-6");
+			const options = { reasoningEffort: "high" } satisfies StreamOptionsWithExtras;
+
+			it("should handle tool result with only image", { retry: 3, timeout: 30000 }, async () => {
+				await handleToolWithImageResult(llm, options);
+			});
+
+			it("should handle tool result with text and image", { retry: 3, timeout: 30000 }, async () => {
+				await handleToolWithTextAndImageResult(llm, options);
+			});
+		},
+	);
+
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)("CommandCode Provider (gpt-5.6-sol)", () => {
+		const llm = getModel("commandcode", "gpt-5.6-sol");
+		const options = { reasoningEffort: "high" } satisfies StreamOptionsWithExtras;
+
+		it("should handle tool result with only image", { retry: 3, timeout: 30000 }, async () => {
+			await handleToolWithImageResult(llm, options);
+		});
+
+		it("should handle tool result with text and image", { retry: 3, timeout: 30000 }, async () => {
+			await handleToolWithTextAndImageResult(llm, options);
+		});
+	});
 });

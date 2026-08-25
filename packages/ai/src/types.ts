@@ -36,6 +36,7 @@ export type KnownProvider =
 	| "amazon-bedrock"
 	| "ant-ling"
 	| "anthropic"
+	| "commandcode"
 	| "google"
 	| "google-vertex"
 	| "openai"

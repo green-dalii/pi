@@ -281,6 +281,39 @@ describe("totalTokens field", () => {
 		);
 	});
 
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)(
+		"CommandCode Provider (claude-sonnet-4-6 - Anthropic Messages)",
+		() => {
+			it("should return totalTokens equal to sum of components", { retry: 3, timeout: 60000 }, async () => {
+				const llm = getModel("commandcode", "claude-sonnet-4-6");
+
+				console.log(`${llm.provider} / ${llm.id}:`);
+				const { first, second } = await testTotalTokensWithCache(llm, { apiKey: process.env.COMMANDCODE_API_KEY });
+
+				logUsage("First request", first);
+				logUsage("Second request", second);
+
+				assertTotalTokensEqualsComponents(first);
+				assertTotalTokensEqualsComponents(second);
+			});
+		},
+	);
+
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)("CommandCode Provider (gpt-5.6-sol)", () => {
+		it("should return totalTokens equal to sum of components", { retry: 3, timeout: 60000 }, async () => {
+			const llm = getModel("commandcode", "gpt-5.6-sol");
+
+			console.log(`${llm.provider} / ${llm.id}:`);
+			const { first, second } = await testTotalTokensWithCache(llm, { apiKey: process.env.COMMANDCODE_API_KEY });
+
+			logUsage("First request", first);
+			logUsage("Second request", second);
+
+			assertTotalTokensEqualsComponents(first);
+			assertTotalTokensEqualsComponents(second);
+		});
+	});
+
 	// =========================================================================
 	// Cerebras
 	// =========================================================================

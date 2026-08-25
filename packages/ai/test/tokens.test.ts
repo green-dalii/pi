@@ -147,6 +147,25 @@ describe("Token Statistics on Abort", () => {
 		});
 	});
 
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)(
+		"CommandCode Provider (claude-sonnet-4-6 - Anthropic Messages)",
+		() => {
+			const llm = getModel("commandcode", "claude-sonnet-4-6");
+
+			it("should include token stats when aborted mid-stream", { retry: 3, timeout: 30000 }, async () => {
+				await testTokensOnAbort(llm);
+			});
+		},
+	);
+
+	describe.skipIf(!process.env.COMMANDCODE_API_KEY)("CommandCode Provider (gpt-5.6-sol)", () => {
+		const llm = getModel("commandcode", "gpt-5.6-sol");
+
+		it("should include token stats when aborted mid-stream", { retry: 3, timeout: 30000 }, async () => {
+			await testTokensOnAbort(llm);
+		});
+	});
+
 	describe.skipIf(!process.env.CEREBRAS_API_KEY)("Cerebras Provider", () => {
 		const preferredCerebrasModelIds: string[] = ["gpt-oss-120b", "zai-glm-4.7", "llama3.1-8b"];
 		const cerebrasModels = getModels("cerebras");

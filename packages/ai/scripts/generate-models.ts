@@ -222,6 +222,10 @@ const TOGETHER_TOGGLE_REASONING_LEVEL_MAP = {
 	medium: null,
 } as const;
 
+const COMMANDCODE_BASE_URL = "https://api.commandcode.ai/provider/v1";
+const COMMANDCODE_MODELS_URL = "https://api.commandcode.ai/provider/v1/models";
+// The Anthropic Messages API implementation appends /v1/messages to the base URL.
+const COMMANDCODE_ANTHROPIC_BASE_URL = "https://api.commandcode.ai/provider";
 const AI_GATEWAY_MODELS_URL = "https://ai-gateway.vercel.sh/v1";
 const AI_GATEWAY_BASE_URL = "https://ai-gateway.vercel.sh";
 const VERTEX_BASE_URL = "https://{location}-aiplatform.googleapis.com";
@@ -1066,6 +1070,57 @@ async function fetchNvidiaNimModelIds(): Promise<Map<string, string>> {
 		console.error("Failed to fetch NVIDIA NIM models:", error);
 		if (generatorOptions.strict) throw error;
 		return new Map();
+	}
+}
+
+interface CommandCodeModelListItem {
+	id: string;
+	name?: string;
+	context_length?: number;
+}
+
+/**
+ * CommandCode routes Claude models through the Anthropic Messages endpoint and
+ * everything else through the OpenAI Chat Completions endpoint (a Claude model
+ * sent to /chat/completions or a non-Claude model to /messages returns 400).
+ */
+function commandCodeApiForModel(id: string): "anthropic-messages" | "openai-completions" {
+	return id.startsWith("claude-") ? "anthropic-messages" : "openai-completions";
+}
+
+async function fetchCommandCodeModels(): Promise<Model<any>[]> {
+	try {
+		console.log("Fetching models from CommandCode API...");
+		const response = await fetch(COMMANDCODE_MODELS_URL);
+		if (!response.ok) throw new Error(`CommandCode models API returned ${response.status}`);
+		const data = (await response.json()) as { data?: CommandCodeModelListItem[] };
+
+		const models: Model<any>[] = [];
+		const visionPrefixes = ["claude-", "gpt-", "google/gemini"];
+		for (const model of data.data ?? []) {
+			const api = commandCodeApiForModel(model.id);
+			const contextWindow = model.context_length || 4096;
+			models.push({
+				id: model.id,
+				name: model.name || model.id,
+				api,
+				provider: "commandcode",
+				baseUrl: api === "anthropic-messages" ? COMMANDCODE_ANTHROPIC_BASE_URL : COMMANDCODE_BASE_URL,
+				reasoning: false,
+				input: visionPrefixes.some((prefix) => model.id.startsWith(prefix)) ? ["text", "image"] : ["text"],
+				// The CommandCode models endpoint exposes no pricing; costs are unknown.
+				cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+				contextWindow,
+				maxTokens: Math.min(contextWindow, 64000),
+			});
+		}
+
+		console.log(`Fetched ${models.length} models from CommandCode`);
+		return models;
+	} catch (error) {
+		console.error("Failed to fetch CommandCode models:", error);
+		if (generatorOptions.strict) throw error;
+		return [];
 	}
 }
 
@@ -2397,9 +2452,10 @@ async function generateModels() {
 	const modelsDevModels = await loadModelsDevData();
 	const openRouterModels = await fetchOpenRouterModels();
 	const aiGatewayModels = await fetchAiGatewayModels();
+	const commandCodeModels = await fetchCommandCodeModels();
 
 	// Combine models (models.dev has priority)
-	const allModels = [...modelsDevModels, ...openRouterModels, ...aiGatewayModels].filter(
+	const allModels = [...modelsDevModels, ...openRouterModels, ...aiGatewayModels, ...commandCodeModels].filter(
 		(model) =>
 			!(model.provider === "xai" && XAI_BUILTIN_EXCLUDED_MODEL_IDS.has(model.id)) &&
 			!((model.provider === "opencode" || model.provider === "opencode-go") && model.id === "gpt-5.3-codex-spark"),

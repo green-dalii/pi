@@ -83,6 +83,7 @@ Unified LLM API with provider collections, automatic auth resolution, token and 
 - **Amazon Bedrock**
 - **OpenCode Zen**
 - **OpenCode Go**
+- **Command Code** (subscription or pay-as-you-go, uses OpenAI- and Anthropic-compatible APIs)
 - **Fireworks** (uses OpenAI- and Anthropic-compatible APIs)
 - **Kimi For Coding** (Moonshot AI subscription endpoint, uses Anthropic-compatible API)
 - **Qwen Token Plan** (separate Individual and existing catalogs, with a separate China provider)
@@ -438,6 +439,7 @@ Built-in providers resolve these env vars (Node.js; in browsers pass `apiKey` ex
 | Moonshot AI / Moonshot AI (China) | `MOONSHOT_API_KEY` |
 | Hugging Face | `HF_TOKEN` |
 | OpenCode Zen / OpenCode Go | `OPENCODE_API_KEY` |
+| Command Code | `COMMANDCODE_API_KEY` |
 | Kimi For Coding | `KIMI_API_KEY` |
 | Qwen Token Plan (existing catalog) | `QWEN_TOKEN_PLAN_API_KEY` |
 | Qwen Token Plan (Individual) | `QWEN_TOKEN_PLAN_API_KEY` |

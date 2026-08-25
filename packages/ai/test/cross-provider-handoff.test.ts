@@ -150,6 +150,9 @@ const PROVIDER_MODEL_PAIRS: ProviderModelPair[] = [
 		model: "glm-5.2",
 		label: "qwen-token-plan-individual-glm-5.2",
 	},
+	// CommandCode
+	{ provider: "commandcode", model: "claude-sonnet-4-6", label: "commandcode-claude-sonnet-4-6" },
+	{ provider: "commandcode", model: "gpt-5.6-sol", label: "commandcode-gpt-5.6-sol" },
 ];
 
 // Cached context structure
